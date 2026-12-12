@@ -1,6 +1,8 @@
 import 'package:animated_responsive_layout/destinations.dart';
 import 'package:animated_responsive_layout/main.dart';
 import 'package:animated_responsive_layout/models/data.dart' as data;
+import 'package:animated_responsive_layout/widgets/disappearing_bottom_navigation_bar.dart';
+import 'package:animated_responsive_layout/widgets/disappearing_navigation_rail.dart';
 import 'package:animated_responsive_layout/widgets/email_list_view.dart';
 import 'package:animated_responsive_layout/widgets/email_widget.dart';
 import 'package:animated_responsive_layout/widgets/star_button.dart';
@@ -8,43 +10,86 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  testWidgets('MainApp renders feed, search bar, emails, FAB, and NavigationBar', (
-    WidgetTester tester,
-  ) async {
-    await tester.pumpWidget(const MainApp());
+  testWidgets(
+    'Narrow screen shows DisappearingBottomNavigationBar and Scaffold FAB',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(500, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
 
-    expect(find.text('Search replies'), findsOneWidget);
-    expect(find.text('Dinner Club'), findsOneWidget);
-    expect(find.text('This food show is made for you'), findsOneWidget);
-    expect(find.byIcon(Icons.add), findsOneWidget);
+      await tester.pumpWidget(const MainApp());
 
-    expect(find.byType(NavigationBar), findsOneWidget);
-    for (final destination in destinations) {
-      expect(find.text(destination.label), findsOneWidget);
-      expect(find.byIcon(destination.icon), findsOneWidget);
-    }
+      expect(find.text('Search replies'), findsOneWidget);
+      expect(find.text('Dinner Club'), findsOneWidget);
+      expect(find.text('This food show is made for you'), findsOneWidget);
 
-    NavigationBar navBar = tester.widget(find.byType(NavigationBar));
-    EmailListView listView = tester.widget(find.byType(EmailListView));
-    expect(navBar.selectedIndex, 0);
-    expect(listView.selectedIndex, 0);
+      expect(find.byType(DisappearingBottomNavigationBar), findsOneWidget);
+      expect(find.byType(DisappearingNavigationRail), findsNothing);
+      final Scaffold scaffold = tester.widget(find.byType(Scaffold));
+      expect(scaffold.floatingActionButton, isNotNull);
+      expect(scaffold.bottomNavigationBar, isNotNull);
 
-    await tester.tap(find.text('Messages'));
-    await tester.pumpAndSettle();
+      for (final destination in destinations) {
+        expect(find.text(destination.label), findsOneWidget);
+        expect(find.byIcon(destination.icon), findsOneWidget);
+      }
 
-    navBar = tester.widget(find.byType(NavigationBar));
-    listView = tester.widget(find.byType(EmailListView));
-    expect(navBar.selectedIndex, 2);
-    expect(listView.selectedIndex, 2);
+      NavigationBar navBar = tester.widget(find.byType(NavigationBar));
+      EmailListView listView = tester.widget(find.byType(EmailListView));
+      expect(navBar.selectedIndex, 0);
+      expect(listView.selectedIndex, 0);
 
-    await tester.tap(find.text('Dinner Club'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.text('Messages'));
+      await tester.pumpAndSettle();
 
-    navBar = tester.widget(find.byType(NavigationBar));
-    listView = tester.widget(find.byType(EmailListView));
-    expect(navBar.selectedIndex, 1);
-    expect(listView.selectedIndex, 1);
-  });
+      navBar = tester.widget(find.byType(NavigationBar));
+      listView = tester.widget(find.byType(EmailListView));
+      expect(navBar.selectedIndex, 2);
+      expect(listView.selectedIndex, 2);
+
+      await tester.tap(find.text('Dinner Club'));
+      await tester.pumpAndSettle();
+
+      navBar = tester.widget(find.byType(NavigationBar));
+      listView = tester.widget(find.byType(EmailListView));
+      expect(navBar.selectedIndex, 1);
+      expect(listView.selectedIndex, 1);
+    },
+  );
+
+  testWidgets(
+    'Wide screen shows DisappearingNavigationRail and hides bottom bar and Scaffold FAB',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(800, 600);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(const MainApp());
+
+      expect(find.byType(DisappearingNavigationRail), findsOneWidget);
+      expect(find.byType(DisappearingBottomNavigationBar), findsNothing);
+      expect(find.byIcon(Icons.menu), findsOneWidget);
+      expect(find.byIcon(Icons.add), findsOneWidget);
+
+      final Scaffold scaffold = tester.widget(find.byType(Scaffold));
+      expect(scaffold.floatingActionButton, isNull);
+      expect(scaffold.bottomNavigationBar, isNull);
+
+      NavigationRail rail = tester.widget(find.byType(NavigationRail));
+      EmailListView listView = tester.widget(find.byType(EmailListView));
+      expect(rail.groupAlignment, -0.85);
+      expect(rail.selectedIndex, 0);
+      expect(listView.selectedIndex, 0);
+
+      await tester.tap(find.byIcon(Icons.group_outlined));
+      await tester.pumpAndSettle();
+
+      rail = tester.widget(find.byType(NavigationRail));
+      listView = tester.widget(find.byType(EmailListView));
+      expect(rail.selectedIndex, 3);
+      expect(listView.selectedIndex, 3);
+    },
+  );
 
   testWidgets('StarButton toggles between outlined and filled star', (
     WidgetTester tester,
