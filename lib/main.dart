@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'destinations.dart';
 import 'models/data.dart' as data;
 import 'models/models.dart';
 import 'widgets/email_list_view.dart';
@@ -36,18 +37,41 @@ class _FeedState extends State<Feed> {
     _colorScheme.surface,
   );
 
+  int selectedIndex = 0;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: Container(
         color: _backgroundColor,
-        child: EmailListView(currentUser: widget.currentUser),
+        child: EmailListView(
+          selectedIndex: selectedIndex,
+          onSelected: (index) {
+            setState(() {
+              selectedIndex = index;
+            });
+          },
+          currentUser: widget.currentUser,
+        ),
       ),
       floatingActionButton: FloatingActionButton(
         backgroundColor: _colorScheme.tertiaryContainer,
         foregroundColor: _colorScheme.onTertiaryContainer,
         onPressed: () {},
         child: const Icon(Icons.add),
+      ),
+      bottomNavigationBar: NavigationBar(
+        elevation: 0,
+        backgroundColor: Colors.white,
+        destinations: destinations.map<NavigationDestination>((d) {
+          return NavigationDestination(icon: Icon(d.icon), label: d.label);
+        }).toList(),
+        selectedIndex: selectedIndex,
+        onDestinationSelected: (index) {
+          setState(() {
+            selectedIndex = index;
+          });
+        },
       ),
     );
   }
